@@ -14,9 +14,13 @@
 3. **Line endings are always LF (`\n`)**, on every OS and for every file type.
    Never write CRLF. `.gitattributes`, `.editorconfig` and ruff (`line-ending = "lf"`)
    enforce it; do not change those settings.
-4. Use `uv` for everything Python: `uv run ...`, `uv add <pkg>`, `uv add --dev <pkg>`.
+4. **The virtual environment is `./.venv`** (at the project root). Use it if it exists,
+   otherwise create it with `uv sync --all-groups` (Python version from `.python-version`).
+   Never create another venv (`venv/`, `.uv/`, `env/`...) or use the system / conda Python.
+   Run things through `uv run ...` (which always targets `./.venv`) or `.venv/bin/<tool>`.
+5. Use `uv` for everything Python: `uv run ...`, `uv add <pkg>`, `uv add --dev <pkg>`.
    Never `pip install` into the environment and never edit `uv.lock` by hand.
-5. **Tests mirror the source tree** (see *Testing*). Add or update the matching test file
+6. **Tests mirror the source tree** (see *Testing*). Add or update the matching test file
    for every module you change. While iterating run `make test-changed`; run the full
    `make test` before you finish (CI always runs everything).
 
@@ -55,6 +59,7 @@
 | List all commands | `uv run {{cookiecutter.project_name}} --help` |
 
 Prerequisites: [uv](https://docs.astral.sh/uv/), Node.js LTS (see `{{cookiecutter.project_name}}/ui/.nvmrc`).
+Python environment: `./.venv`, created by `make install` (`uv sync`) if missing.
 
 ## Adding a CLI command
 

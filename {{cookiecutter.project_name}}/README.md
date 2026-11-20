@@ -18,7 +18,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Node.js LTS.
 ```bash
 git clone https://github.com/{{cookiecutter.github}}/{{cookiecutter.project_name}}.git
 cd {{cookiecutter.project_name}}
-make install   # uv sync + npm install
+make install   # creates ./.venv (uv sync) + npm install
 
 make front     # terminal 1: UI on :3000
 make back      # terminal 2: API on :5001
