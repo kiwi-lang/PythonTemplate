@@ -7,5 +7,6 @@
     "copyright": "2026",
     "url": "https://github.com/{{cookiecutter.github}}/{{cookiecutter.project_name}}",
     "license": "BSD-3-Clause",
-    "python_version": "3.12"
+    "python_version": "3.12",
+    "node_version": "26"
 }

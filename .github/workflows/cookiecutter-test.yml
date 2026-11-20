@@ -15,12 +15,12 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-
       - name: Generate project
         run: uvx cookiecutter --no-input -o "$RUNNER_TEMP" .
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ${{ runner.temp }}/myproject/myproject/ui/.nvmrc
 
       - name: Init git (version comes from tags)
         working-directory: ${{ runner.temp }}/myproject

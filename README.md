@@ -24,6 +24,12 @@ make install
 * `AGENTS.md` / `CLAUDE.md` for coding agents
 * GitHub Actions: tests, and PyPI publishing on tag via Trusted Publishing
 
+## Updating Node / Python
+
+`node_version` (Node LTS major) and `python_version` (minimum Python) are cookiecutter
+variables in `cookiecutter.json`: bump them there. Generated projects read Node from
+`ui/.nvmrc` (CI included) and Python from `.python-version`.
+
 ## Layout
 
 ```
