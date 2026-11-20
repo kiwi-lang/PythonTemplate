@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27", "hatch-vcs>=0.5"]
+build-backend = "hatchling.build"
 
 [project]
 name = "{{cookiecutter.project_name}}"
-version = "{{cookiecutter.version}}"
+dynamic = ["version"]
 description = "{{cookiecutter.description}}"
 readme = "README.md"
 license = "{{cookiecutter.license}}"
@@ -12,8 +12,12 @@ requires-python = ">={{cookiecutter.python_version}}"
 authors = [
     { name = "{{cookiecutter.author}}", email = "{{cookiecutter.email}}" },
 ]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
 dependencies = [
-    "argklass",
+    "argklass>=2.4",
     "fastapi",
     "uvicorn[standard]",
     "sqlalchemy>=2.0",
@@ -22,32 +26,67 @@ dependencies = [
     "python-multipart",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "pytest-cov",
-    "pytest-asyncio",
-    "ruff",
-    "pre-commit",
-]
+[project.urls]
+Homepage = "{{cookiecutter.url}}"
+Issues = "{{cookiecutter.url}}/issues"
 
 [project.scripts]
 "{{cookiecutter.project_name}}" = "{{cookiecutter.project_name}}.cli:main_force"
 
-[tool.setuptools.packages.find]
-include = ["{{cookiecutter.project_name}}*"]
+# Development-only dependencies (PEP 735) — installed by `uv sync`, never published.
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov",
+    "pytest-asyncio",
+    "ruff>=0.15",
+    "pre-commit",
+]
+docs = [
+    "sphinx>=8",
+    "furo",
+    "myst-parser",
+]
 
-[tool.setuptools.package-data]
-"{{cookiecutter.project_name}}.server" = ["static/**/*"]
-"{{cookiecutter.project_name}}.data" = ["*"]
+[tool.uv]
+default-groups = ["dev"]
 
+# -- Versioning: derived from git tags (v1.2.3) ------------------------------
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+fallback_version = "0.0.0"
+
+# -- Build ---------------------------------------------------------------------
+[tool.hatch.build.targets.wheel]
+packages = ["{{cookiecutter.project_name}}"]
+exclude = ["{{cookiecutter.project_name}}/ui"]
+# The built React app is gitignored, force it into the wheel
+artifacts = ["{{cookiecutter.project_name}}/server/static"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "{{cookiecutter.project_name}}/ui/node_modules",
+    "docs/_build",
+]
+artifacts = ["{{cookiecutter.project_name}}/server/static"]
+
+# -- Tooling -------------------------------------------------------------------
 [tool.ruff]
 line-length = 120
-target-version = "py311"
+target-version = "py{{cookiecutter.python_version | replace('.', '')}}"
+extend-exclude = ["{{cookiecutter.project_name}}/alembic/versions"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+line-ending = "lf"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# test files mirror source files, so names repeat (tests/unit/*/test_init.py)
+addopts = "--import-mode=importlib"

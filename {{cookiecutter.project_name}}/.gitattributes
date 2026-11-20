@@ -1,0 +1,9 @@
+# Always use LF line endings, on every platform
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.ico binary
+*.db binary
+*.pkl binary

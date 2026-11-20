@@ -1,75 +1,59 @@
-Python Seed project
-===================
+Python Template
+===============
 
-Features:
+Cookiecutter template for a Python package with a CLI, a FastAPI backend and a React UI,
+managed with [uv](https://docs.astral.sh/uv/).
 
-* Sphinx doc generation
-    * Read the docs ready
-* Github CI
-    * Test Coverage + Doctest
-    * black formatting
-    * pylint
-    * isort
-    * docs8
-
-* pip installable
-
+```bash
+uvx cookiecutter https://github.com/kiwi-lang/PythonTemplate
+cd myproject
+git init && git add -A && git commit -m "init"
+make install
 ```
-pip install cookiecutter
-cookiecutter https://github.com/kiwi-lang/PythonTemplate
 
-```
+## Features
+
+* **uv** for environments, locking (`uv.lock`), dependency groups (PEP 735) and building
+* **hatchling + hatch-vcs**: the version comes from git tags (`v1.2.3`)
+* **argklass** CLI, commands auto-discovered from `cli/` and from `plugins/`
+* FastAPI + SQLAlchemy 2 + Alembic (`myproject db upgrade`)
+* React + Vite + TypeScript + Chakra UI, bundled in the wheel
+* **ruff** for lint + format, pre-commit hooks, LF line endings enforced
+* pytest, with `tests/unit` mirroring the package and `make test-changed`
+* Sphinx docs (furo + MyST markdown), Read the Docs config
+* `AGENTS.md` / `CLAUDE.md` for coding agents
+* GitHub Actions: tests, and PyPI publishing on tag via Trusted Publishing
 
 ## Layout
 
 ```
-   project
-   ├── .github/workflows
-   |    ├── publish.yml       # Publish package to PyPi
-   |    ├── style.yml         # Test for style (black, isort, pep8)
-   |    └── test.yml          # Run unit tests
-   ├── docs
-   |    ├── conf.py           # Sphinx configuration
-   |    ├── requirements.txt  # Sphinx requirements
-   |    └── index.rst         # Sphinx main page
-   ├── examples
-   ├── project                # Project namespace
-   |    ├── core              # Project code
-   |    |    ├── __init__.py
-   |    |    └── somecode.py
-   |    ├── data              # Project bundled data
-   |    └── plugins           # Project plugin namespace extendable by third parties
-   |        └── example
-   |            └── __init__.py
-   ├── tests                  # Project tests
-   |    ├── requirements.txt
-   |    └── test_project.py   
-   ├── LICENSE                # Project license
-   ├── MANIFEST.in            
-   ├── README.rst             # README and first page of doc
-   ├── requirements.txt       # package requirements
-   ├── setup.py               # Project installation definitition
-   └── tox.ini                # Automation
+myproject
+├── .github/workflows
+│   ├── test.yml              # ruff + pytest matrix + UI build
+│   └── build.yml             # on tag v*: build UI + uv build + publish to PyPI
+├── docs/                     # Sphinx (conf.py, index.md, api.rst)
+├── scripts/changed_tests.py  # make test-changed
+├── tests/
+│   ├── unit/                 # mirrors myproject/
+│   ├── integration/
+│   └── end2end/
+├── myproject/
+│   ├── cli/                  # argklass commands, one per module
+│   ├── server/               # FastAPI app
+│   ├── alembic/              # migrations
+│   ├── plugins/              # namespace package, third party commands
+│   ├── data/                 # bundled data
+│   └── ui/                   # React app
+├── AGENTS.md  CLAUDE.md
+├── Makefile
+├── pyproject.toml
+└── .python-version  .gitattributes  .editorconfig  .pre-commit-config.yaml  .readthedocs.yaml
 ```
 
-## Automation
+## Publishing to PyPI
 
-* Auto format your code before pushing
+Uses [Trusted Publishing](https://docs.pypi.org/trusted-publishers/), no token or secret:
 
-```
-tox -e checks
-```
-
-*  PYPI publishing automation
-    * Add ``TEST_PYPI_PASSWORD`` and ``PYPI_PASSWORD`` secrets to the publish job
-    * Manually start the publish workflow for the tag you want to release
-
-
-## Plugins
-
-User can extend you library using plugins
-
-
-## Data
-
-You can add user data using the ``data`` folder inside your module
+1. On pypi.org, add a (pending) publisher: your repository, workflow `build.yml`, environment `pypi`
+2. In GitHub, create the `pypi` environment (Settings > Environments)
+3. `git tag v0.1.0 && git push origin v0.1.0`

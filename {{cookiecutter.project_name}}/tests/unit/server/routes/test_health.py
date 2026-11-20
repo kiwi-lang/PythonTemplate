@@ -1,4 +1,6 @@
-"""Server tests."""
+"""Tests for {{cookiecutter.project_name}}/server/routes/health.py"""
+
+from {{cookiecutter.project_name}} import __version__
 
 
 def test_health(client):
@@ -10,4 +12,4 @@ def test_health(client):
 def test_version(client):
     response = client.get("/version")
     assert response.status_code == 200
-    assert "version" in response.json()
+    assert response.json() == {"version": __version__}

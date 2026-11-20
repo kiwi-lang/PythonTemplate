@@ -1,11 +1,10 @@
 """Server runner — starts the FastAPI server with uvicorn."""
 
 import os
-import sys
 
 
 class _StripApiPrefix:
-    """ASGI middleware that strips /api prefix for production single-process mode."""
+    """ASGI middleware that strips the /api prefix for production single-process mode."""
 
     def __init__(self, app):
         self.app = app
@@ -20,42 +19,31 @@ class _StripApiPrefix:
 
 
 def entry():
-    """ASGI entry point (used by uvicorn okaasan.server.run:entry)."""
-    app = create_app()
-    return _StripApiPrefix(app)
+    """ASGI factory (``uvicorn --factory {{cookiecutter.project_name}}.server.run:entry``)."""
+    from .app import create_app
+
+    return _StripApiPrefix(create_app())
 
 
-def create_app():
-    from .app import create_app as _create
-    return _create()
-
-
-def main():
+def main(host: str | None = None, port: int | None = None, reload: bool = False) -> int:
     import uvicorn
 
-    host = os.getenv("HOST", "0.0.0.0")
-    port = int(os.getenv("PORT", "5001"))
-    reload = os.getenv("ENV", "development") == "development"
+    host = host or os.getenv("HOST", "0.0.0.0")
+    port = port or int(os.getenv("PORT", "5001"))
 
-    print(f"\nStarting {{cookiecutter.project_name}} server...")
-    print(f"  Host: {host}")
-    print(f"  Port: {port}")
-    print(f"  Reload: {reload}")
-    print(f"  Access at: http://localhost:{port}")
-    print("=" * 50)
+    print(f"Starting {{cookiecutter.project_name}} on http://localhost:{port} (host={host}, reload={reload})")
 
     try:
         uvicorn.run(
             "{{cookiecutter.project_name}}.server.run:entry",
+            factory=True,
             host=host,
             port=port,
             reload=reload,
         )
     except KeyboardInterrupt:
         print("\nServer stopped")
-    except Exception as e:
-        print(f"Error starting server: {e}")
-        sys.exit(1)
+    return 0
 
 
 if __name__ == "__main__":

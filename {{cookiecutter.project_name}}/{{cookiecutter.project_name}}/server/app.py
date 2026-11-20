@@ -6,6 +6,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from {{cookiecutter.project_name}} import __version__
+
 from .models import Base, engine
 from .routes import router
 
@@ -15,7 +17,7 @@ _BUNDLED_STATIC = Path(__file__).parent / "static"
 def create_app() -> FastAPI:
     app = FastAPI(
         title="{{cookiecutter.project_name}}",
-        version="{{cookiecutter.version}}",
+        version=__version__,
     )
 
     Base.metadata.create_all(bind=engine)

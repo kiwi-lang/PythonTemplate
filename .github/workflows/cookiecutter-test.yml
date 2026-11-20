@@ -2,57 +2,40 @@ name: cookiecutter-tests
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
-  # Runs every sunday
   schedule:
-      - cron: '0 0 * * SUN'
-
+    - cron: "0 0 * * SUN"  # weekly, catches upstream breakage
 
 jobs:
-  cookiecutter-compile:
+  generate-and-test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2.3.4
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+
+      - uses: actions/setup-node@v7
         with:
-          fetch-depth: 0
+          node-version: lts/*
 
-      - name: Set up Python 3.8
-        uses: actions/setup-python@v1
-        with:
-          python-version: 3.8
+      - name: Generate project
+        run: uvx cookiecutter --no-input -o "$RUNNER_TEMP" .
 
-      - name: Install tools
+      - name: Init git (version comes from tags)
+        working-directory: ${{ runner.temp }}/myproject
         run: |
-          pip install cookiecutter
-
-      - name: Run Cookiecutter
-        run: |
-          cookiecutter -f --no-input https://github.com/kiwi-lang/PythonTemplate
-
-      - name: Install dependencies
-        run: |
-          cd myproject
-          python -m pip install --upgrade pip
-          pip install virtualenv
-          python -m venv ~/env
-          source ~/env/bin/activate
-          pip install tox
-          make install
-
-      - name: tests-doc
-        run: |
-          cd myproject
-          git config --global user.email "you@example.com"
-          git config --global user.name "Your Name"
-          git init
+          git init -q
           git add --all
-          git commit -m "-"
-          source ~/env/bin/activate
-          tox -e py
-          tox -e docs
-          tox -e pylint
-          tox -e packaging
-          tox -e build
-          tox -e checks
+          git -c user.name=ci -c user.email=ci@example.com commit -qm init
+          git tag v0.0.1
+
+      - name: Lint, test, docs, build
+        working-directory: ${{ runner.temp }}/myproject
+        run: |
+          uv sync --all-groups
+          make lint
+          make test
+          make docs
+          make build
+          uv run --isolated --no-project --with dist/*.whl myproject version

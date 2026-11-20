@@ -1,10 +1,13 @@
-"""CLI entry point using argklass for command discovery."""
+"""Command line interface.
+
+Every module inside this package that defines ``COMMANDS`` is a subcommand,
+as is every ``{{cookiecutter.project_name}}.plugins.*`` module that defines ``COMMANDS``.
+"""
 
 from __future__ import annotations
 
 import argparse
 import sys
-from contextlib import contextmanager
 
 from argklass.argformat import HelpAction, HelpActionException
 from argklass.command import ParentCommand
@@ -24,23 +27,22 @@ def discover_commands():
 
 def build_parser(commands):
     parser = argparse.ArgumentParser(
+        prog="{{cookiecutter.project_name}}",
         add_help=False,
         description="{{cookiecutter.description}}",
     )
-    parser.add_argument(
-        "-h", "--help", action=HelpAction, help="show this help message and exit"
-    )
+    parser.add_argument("-h", "--help", action=HelpAction, help="show this help message and exit")
 
     subparsers = parser.add_subparsers(dest="command")
 
     ParentCommand.dispatch = dict()
-    for k, command in commands.items():
+    for command in commands.values():
         command.arguments(subparsers)
 
     return parser
 
 
-def main(argv=None):
+def main(argv=None) -> int:
     """Entry point for the command line interface."""
     import {{cookiecutter.project_name}}
 
@@ -54,20 +56,23 @@ def main(argv=None):
             return 0
 
     cmd_name = parsed_args.command
-    command = commands.get(cmd_name)
+    if cmd_name is None:
+        parser.print_help()
+        return 0
 
+    command = commands.get(cmd_name)
     if command is None:
-        print(f"Action `{cmd_name}` not implemented")
-        return -1
+        print(f"Command `{cmd_name}` not implemented")
+        return 1
 
     returncode = command.execute(parsed_args)
     return returncode if returncode is not None else 0
 
 
 def main_force(argv=None):
-    r = main()
+    returncode = main(argv)
     shutdown()
-    sys.exit(r)
+    sys.exit(returncode)
 
 
 if __name__ == "__main__":

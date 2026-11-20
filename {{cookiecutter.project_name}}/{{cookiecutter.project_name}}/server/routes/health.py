@@ -2,6 +2,8 @@
 
 from fastapi import APIRouter
 
+from {{cookiecutter.project_name}} import __version__
+
 router = APIRouter()
 
 
@@ -12,4 +14,4 @@ async def health():
 
 @router.get("/version")
 async def version():
-    return {"version": "{{cookiecutter.version}}"}
+    return {"version": __version__}

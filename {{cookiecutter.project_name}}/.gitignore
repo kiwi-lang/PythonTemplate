@@ -38,3 +38,9 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# Docs
+docs/_build/
+
+# UI
+node_modules/

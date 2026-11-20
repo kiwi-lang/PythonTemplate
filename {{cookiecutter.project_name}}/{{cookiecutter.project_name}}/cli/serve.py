@@ -1,42 +1,25 @@
-"""Built-in CLI commands."""
+"""Start the web server."""
 
 from dataclasses import dataclass
 
-from argklass.arguments import add_arguments
-from argklass.command import Command, newparser
-
-
-@dataclass 
-class Arguments:
-    host: str = "0.0.0.0"
-    port: int = 5001
+from argklass.command import Command
 
 
 class Serve(Command):
-    """Start the development server."""
+    """Start the API server (and the bundled UI if it was built)."""
 
     name: str = "serve"
 
-    @staticmethod
-    def arguments(subparsers):
-        parser = newparser(subparsers, Serve)
-        add_arguments(parser, Arguments)
-    
-    def execute(self, args: Arguments):
-        from {{cookiecutter.project_name}}.server.run import main
-        import os
-
-        os.environ["HOST"] = args.host
-        os.environ["PORT"] = str(args.port)
-        main()
-
-
-@dataclass
-class Version(Command):
-    """Print the current version."""
+    @dataclass
+    class Arguments:
+        host: str = "0.0.0.0"  # Interface to bind
+        port: int = 5001  # Port to listen on
+        reload: bool = False  # Restart the server when the code changes
 
     def execute(self, args):
-        print("{{cookiecutter.version}}")
+        from {{cookiecutter.project_name}}.server.run import main
+
+        return main(host=args.host, port=args.port, reload=args.reload)
 
 
-COMMANDS = [Serve]
+COMMANDS = Serve
