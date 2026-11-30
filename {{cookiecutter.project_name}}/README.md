@@ -20,8 +20,8 @@ git clone https://github.com/{{cookiecutter.github}}/{{cookiecutter.project_name
 cd {{cookiecutter.project_name}}
 make install   # creates ./.venv (uv sync) + npm install
 
-make front     # terminal 1: UI on :3000
-make back      # terminal 2: API on :5001
+make dev       # UI on :3000 + API on :5001, both logs in one terminal
+# or separately: make front (UI) / make back (API)
 
 make test      # pytest
 make format    # ruff

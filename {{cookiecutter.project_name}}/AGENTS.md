@@ -47,6 +47,7 @@
 | Task | Command |
 |------|---------|
 | Install everything | `make install` (`uv sync --all-groups` + `npm install`) |
+| Run backend + frontend (one terminal) | `make dev` / `uv run {{cookiecutter.project_name}} dev` |
 | Run backend (:5001, reload) | `make back` / `uv run {{cookiecutter.project_name}} serve --reload` |
 | Run frontend (:3000) | `make front` |
 | Tests (all) | `make test` |
@@ -113,7 +114,7 @@ COMMANDS = ImportData
     ├── __init__.py                 ← __version__ (from installed metadata)
     ├── cli/                        ← argklass CLI, one command per module
     │   ├── __init__.py             ← discovery + main()
-    │   ├── serve.py  version.py
+    │   ├── serve.py  dev.py  version.py
     │   └── db/                     ← `db` command group (alembic)
     ├── server/                     ← FastAPI backend
     │   ├── run.py                  ← uvicorn runner + ASGI factory

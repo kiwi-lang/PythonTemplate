@@ -1,12 +1,16 @@
 PROJECT = {{cookiecutter.project_name}}
 UI = $(PROJECT)/ui
 
-.PHONY: install front back build-ui build test test-changed lint format docs clean
+.PHONY: install dev front back build-ui build test test-changed lint format docs clean
 
 # Python deps (.venv via uv) + UI deps
 install:
 	uv sync --all-groups
 	cd $(UI) && npm install
+
+# API (reload) + UI (HMR) in one terminal, both logs prefixed
+dev:
+	uv run $(PROJECT) dev
 
 front:
 	cd $(UI) && npm run dev
